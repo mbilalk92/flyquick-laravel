@@ -27,9 +27,14 @@
             @case('destinations-list') @include('sections.destinations-list') @break
             @case('location-intro')    @include('sections.location-intro') @break
             @case('packages')     @include('sections.packages') @break
+            @case('proposal-cards') @include('sections.proposal-cards') @break
+            @case('itinerary-days') @include('sections.itinerary-days') @break
+            @case('split-list')     @include('sections.split-list') @break
             @case('rich-text')    @include('sections.rich-text') @break
             @case('contact')      @include('sections.contact') @break
+            @case('cta-banner')   @include('sections.cta-banner') @break
             @case('about-story')  @include('sections.about-story') @break
+            @case('guide-intro')  @include('sections.guide-intro') @break
             @case('breadcrumbs')
                 <x-breadcrumbs :crumbs="$data['crumbs'] ?? []" />
             @break

@@ -126,9 +126,14 @@ class PageSectionsRelationManager extends RelationManager
             'reviews' => ['eyebrow', 'heading', 'quote', 'author'],
             'process' => ['eyebrow', 'heading', 'steps'],
             'about-story' => ['eyebrow', 'heading', 'paragraph1', 'paragraph2', 'story_cards'],
+            'guide-intro' => ['eyebrow', 'heading', 'intro', 'image_media_id', 'image_url', 'image_alt'],
             'blog-preview' => ['eyebrow', 'heading', 'link_label'],
             'support' => ['eyebrow', 'heading', 'intro', 'stat_number', 'stat_label', 'note1', 'note2', 'note3', 'checklist'],
             'contact' => ['heading', 'default_travel_type', 'anchor_id'],
+            'cta-banner' => ['heading', 'text', 'whatsapp_label', 'call_label'],
+            'proposal-cards' => ['eyebrow', 'heading', 'intro', 'proposals', 'note'],
+            'itinerary-days' => ['eyebrow', 'heading', 'intro', 'days'],
+            'split-list' => ['heading_left', 'groups_left', 'heading_right', 'items_right', 'note'],
         ];
 
         $unwrap = function ($value) use (&$unwrap) {
@@ -207,6 +212,8 @@ class PageSectionsRelationManager extends RelationManager
                             'faq'         => 'FAQ accordion',
                             'rich-text'   => 'Rich text',
                             'about-story' => 'About story',
+                            'guide-intro' => 'Guide intro (eyebrow + heading + text + image)',
+                            'split-list'  => 'Inclusions / exclusions split list',
                         ],
                         'Travel tools' => [
                             'inner-search'   => 'Search bar (inner pages, no editable content)',
@@ -214,6 +221,8 @@ class PageSectionsRelationManager extends RelationManager
                             'packages'       => 'Package cards',
                             'location-intro' => 'Location intro + features',
                             'journey-grid'   => 'Religious journeys grid',
+                            'proposal-cards' => 'Itinerary proposal cards',
+                            'itinerary-days' => 'Day-by-day itinerary accordion',
                         ],
                         'Discovery' => [
                             'services'          => 'Services grid',
@@ -228,8 +237,9 @@ class PageSectionsRelationManager extends RelationManager
                             'payment'   => 'Payment options',
                         ],
                         'Support' => [
-                            'process' => 'How it works',
-                            'contact' => 'Contact (heading + form)',
+                            'process'    => 'How it works',
+                            'contact'    => 'Contact (heading + form)',
+                            'cta-banner' => 'Contact CTA banner (WhatsApp / call)',
                         ],
                         'Blog' => [
                             'blog-preview' => 'Blog preview',
@@ -773,6 +783,38 @@ class PageSectionsRelationManager extends RelationManager
                     ->columnSpanFull()
                     ->visible(fn (Get $get) => $get('section_type') === 'about-story'),
 
+                // ── guide-intro ──────────────────────────────────────────
+                Forms\Components\Section::make('Guide intro content')
+                    ->schema(static::dehydrateWhen('guide-intro', [
+                        Forms\Components\TextInput::make('data.eyebrow')
+                            ->label('Eyebrow label')
+                            ->placeholder('Destination guide'),
+                        Forms\Components\TextInput::make('data.heading')
+                            ->label('Heading'),
+                        Forms\Components\Textarea::make('data.intro')
+                            ->label('Paragraph')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                        CuratorPicker::make('data.image_media_id')
+                            ->label('Image')
+                            ->buttonLabel('Pick / upload image')
+                            ->live()
+                            ->afterStateUpdated(function ($state, Forms\Set $set) {
+                                $media = is_array($state) ? reset($state) : null;
+                                if ($media) {
+                                    $set('data.image_url', $media['url'] ?? null);
+                                    $set('data.image_alt', $media['alt'] ?? $media['name'] ?? '');
+                                }
+                            }),
+                        Forms\Components\TextInput::make('data.image_url')
+                            ->label('Image URL (auto-filled from picker, or enter manually)'),
+                        Forms\Components\TextInput::make('data.image_alt')
+                            ->label('Image alt text'),
+                    ]))
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get) => $get('section_type') === 'guide-intro'),
+
                 // ── blog-preview ─────────────────────────────────────────
                 Forms\Components\Section::make('Blog preview content')
                     ->schema(static::dehydrateWhen('blog-preview', [
@@ -832,6 +874,141 @@ class PageSectionsRelationManager extends RelationManager
                     ]))
                     ->columnSpanFull()
                     ->visible(fn (Get $get) => $get('section_type') === 'contact'),
+
+                // ── itinerary-days ───────────────────────────────────────
+                Forms\Components\Section::make('Day-by-day itinerary accordion')
+                    ->schema(static::dehydrateWhen('itinerary-days', [
+                        Forms\Components\TextInput::make('data.eyebrow')
+                            ->label('Eyebrow label'),
+                        Forms\Components\TextInput::make('data.heading')
+                            ->label('Heading')
+                            ->placeholder('Option A day by day'),
+                        Forms\Components\Textarea::make('data.intro')
+                            ->label('Intro paragraph (optional)')
+                            ->rows(2)
+                            ->columnSpanFull(),
+                        Forms\Components\Repeater::make('data.days')
+                            ->label('Days')
+                            ->schema([
+                                Forms\Components\TextInput::make('label')
+                                    ->label('Day label')
+                                    ->placeholder('Day 1 · Arrive in Marrakech')
+                                    ->columnSpanFull(),
+                                Forms\Components\Textarea::make('text')
+                                    ->label('Day details')
+                                    ->rows(2)
+                                    ->columnSpanFull(),
+                            ])
+                            ->defaultItems(1)
+                            ->reorderable()
+                            ->columnSpanFull(),
+                    ]))
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get) => $get('section_type') === 'itinerary-days'),
+
+                // ── split-list ───────────────────────────────────────────
+                Forms\Components\Section::make('Inclusions / exclusions split list')
+                    ->schema(static::dehydrateWhen('split-list', [
+                        Forms\Components\TextInput::make('data.heading_left')
+                            ->label('Left column heading')
+                            ->placeholder('Proposed inclusions'),
+                        Forms\Components\TextInput::make('data.heading_right')
+                            ->label('Right column heading')
+                            ->placeholder('Not included in the proposal'),
+                        Forms\Components\Repeater::make('data.groups_left')
+                            ->label('Left column groups (e.g. per tour option)')
+                            ->schema([
+                                Forms\Components\TextInput::make('subheading')
+                                    ->label('Group subheading')
+                                    ->placeholder('Grand Morocco')
+                                    ->columnSpanFull(),
+                                Forms\Components\Textarea::make('items')
+                                    ->label('Items (one per line)')
+                                    ->rows(4)
+                                    ->columnSpanFull(),
+                            ])
+                            ->defaultItems(1)
+                            ->reorderable()
+                            ->columnSpanFull(),
+                        Forms\Components\Textarea::make('data.items_right')
+                            ->label('Right column items (one per line)')
+                            ->rows(6)
+                            ->columnSpanFull(),
+                        Forms\Components\TextInput::make('data.note')
+                            ->label('Fineprint note below the columns (optional)')
+                            ->columnSpanFull(),
+                    ]))
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get) => $get('section_type') === 'split-list'),
+
+                // ── proposal-cards ──────────────────────────────────────
+                Forms\Components\Section::make('Itinerary proposal cards')
+                    ->schema(static::dehydrateWhen('proposal-cards', [
+                        Forms\Components\TextInput::make('data.eyebrow')
+                            ->label('Eyebrow label')
+                            ->placeholder('First proposed journey'),
+                        Forms\Components\TextInput::make('data.heading')
+                            ->label('Heading'),
+                        Forms\Components\Textarea::make('data.intro')
+                            ->label('Intro paragraph')
+                            ->rows(2)
+                            ->columnSpanFull(),
+                        Forms\Components\Repeater::make('data.proposals')
+                            ->label('Proposal cards')
+                            ->schema([
+                                Forms\Components\TextInput::make('title')
+                                    ->label('Title')
+                                    ->columnSpanFull(),
+                                Forms\Components\Textarea::make('desc')
+                                    ->label('Description')
+                                    ->rows(2)
+                                    ->columnSpanFull(),
+                                Forms\Components\TextInput::make('link')
+                                    ->label('Link URL (internal path or full external URL)'),
+                                Forms\Components\TextInput::make('label')
+                                    ->label('Link label')
+                                    ->placeholder('See itinerary and inclusions →'),
+                            ])
+                            ->columns(2)
+                            ->defaultItems(2)
+                            ->reorderable()
+                            ->columnSpanFull(),
+                        Forms\Components\TextInput::make('data.note')
+                            ->label('Footnote (below the cards)')
+                            ->placeholder('These are proposal-based itineraries, not confirmed departures.')
+                            ->columnSpanFull(),
+                    ]))
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get) => $get('section_type') === 'proposal-cards'),
+
+                // ── cta-banner ───────────────────────────────────────────
+                Forms\Components\Section::make('Contact CTA banner content')
+                    ->schema(static::dehydrateWhen('cta-banner', [
+                        Forms\Components\TextInput::make('data.heading')
+                            ->label('Heading')
+                            ->placeholder('Talk with Fly Quick')
+                            ->columnSpanFull(),
+                        Forms\Components\Textarea::make('data.text')
+                            ->label('Text')
+                            ->rows(2)
+                            ->placeholder('Tell us what you need and our team will confirm the options available for your trip.')
+                            ->columnSpanFull(),
+                        Forms\Components\TextInput::make('data.whatsapp_label')
+                            ->label('WhatsApp button label')
+                            ->placeholder('Message us on WhatsApp'),
+                        Forms\Components\TextInput::make('data.call_label')
+                            ->label('Call button label (defaults to the site phone number)'),
+                        Forms\Components\Placeholder::make('_cta_banner_hint')
+                            ->label('')
+                            ->content('The WhatsApp link and phone number themselves come from the site-wide SITE_* config/env values, not this form.')
+                            ->columnSpanFull(),
+                    ]))
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get) => $get('section_type') === 'cta-banner'),
 
             ])
             ->columns(2);
