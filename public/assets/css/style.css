@@ -48,7 +48,7 @@ label.has-error input,label.has-error select,label.has-error textarea{border-col
 .guide-media img{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:860px){.guide-media{order:-1;min-height:220px}}
 .cta-banner-section{padding:40px 0}
-.cta-banner{background:#dff6f6;border-radius:28px;padding:38px 44px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.cta-banner{background:#e8f8fb;border-radius:28px;padding:38px 44px;display:flex;justify-content:space-between;align-items:center;gap:30px}
 .cta-banner-copy h2{font-size:26px}
 .cta-banner-copy p{color:var(--muted);margin:6px 0 0;font-size:15px}
 .cta-actions{display:flex;gap:14px;flex-shrink:0}
