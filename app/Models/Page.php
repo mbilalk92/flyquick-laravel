@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
 
 class Page extends Model
 {
@@ -19,5 +20,40 @@ class Page extends Model
     public function activeSections(): HasMany
     {
         return $this->pageSections()->where('is_active', true);
+    }
+
+    /**
+     * Duplicate this page and all of its sections under a new, unique slug.
+     * The copy is unpublished so it can be edited safely before going live.
+     */
+    public function duplicate(): self
+    {
+        $copy = $this->replicate(['slug']);
+        $copy->title = $this->title . ' (Copy)';
+        $copy->slug = static::uniqueSlugFrom($this->slug);
+        $copy->is_published = false;
+        $copy->save();
+
+        foreach ($this->pageSections as $section) {
+            $copy->pageSections()->create(
+                Arr::only($section->toArray(), ['section_id', 'section_type', 'data', 'sort_order', 'is_active'])
+            );
+        }
+
+        return $copy;
+    }
+
+    protected static function uniqueSlugFrom(string $slug): string
+    {
+        $base = ($slug === '/' ? 'home' : $slug) . '-copy';
+        $candidate = $base;
+        $i = 2;
+
+        while (static::where('slug', $candidate)->exists()) {
+            $candidate = $base . '-' . $i;
+            $i++;
+        }
+
+        return $candidate;
     }
 }

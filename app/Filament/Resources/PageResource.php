@@ -7,6 +7,7 @@ use App\Filament\Resources\PageResource\RelationManagers\PageSectionsRelationMan
 use App\Models\Page;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -91,6 +92,23 @@ class PageResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('duplicate')
+                    ->label('Duplicate')
+                    ->icon('heroicon-o-document-duplicate')
+                    ->color('gray')
+                    ->requiresConfirmation()
+                    ->modalDescription('This copies the page and all of its sections under a new slug, unpublished so you can edit it safely.')
+                    ->action(function (Page $record) {
+                        $copy = $record->duplicate();
+
+                        Notification::make()
+                            ->title('Page duplicated')
+                            ->body("Created \"{$copy->title}\" with slug \"{$copy->slug}\".")
+                            ->success()
+                            ->send();
+
+                        return redirect(static::getUrl('edit', ['record' => $copy]));
+                    }),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->defaultSort('updated_at', 'desc');
