@@ -14,8 +14,8 @@
         <div>
             @foreach($items as $item)
             <div class="faq">
-                <button type="button" aria-expanded="false">{{ $item['q'] }}</button>
-                <div hidden>{{ $item['a'] }}</div>
+                <button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}">{{ $item['q'] }}</button>
+                <div @if(!$loop->first) hidden @endif>{{ $item['a'] }}</div>
             </div>
             @endforeach
         </div>
