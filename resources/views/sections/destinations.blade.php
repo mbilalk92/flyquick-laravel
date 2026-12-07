@@ -26,13 +26,14 @@
         <div class="destination-grid">
             @foreach($cards as $i => $card)
             @php
-                $href = $card['href'] ?? $fallbackHrefs[\Illuminate\Support\Str::slug($card['title'] ?? '')] ?? '#';
+                $href = $card['href'] ?? $fallbackHrefs[\Illuminate\Support\Str::slug($card['title'] ?? '')] ?? null;
+                $tag  = $href ? 'a' : 'div';
             @endphp
-            <a class="destination-card {{ $i === 0 ? 'destination-wide' : '' }}" href="{{ $href }}">
+            <{{ $tag }} class="destination-card {{ $i === 0 ? 'destination-wide' : '' }} {{ $href ? '' : 'destination-card-static' }}" @if($href) href="{{ $href }}" @endif>
                 <img src="{{ $card['image'] }}" alt="{{ $card['alt'] ?? $card['title'] }}">
                 <div class="destination-shade"></div>
                 <div class="destination-copy"><p>{{ $card['tag'] }}</p><h3>{{ $card['title'] }}</h3><span>{{ $card['caption'] }}</span></div>
-            </a>
+            </{{ $tag }}>
             @endforeach
         </div>
     </div>
