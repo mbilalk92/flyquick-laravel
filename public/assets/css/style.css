@@ -51,7 +51,7 @@ label.has-error input,label.has-error select,label.has-error textarea{border-col
 .cta-banner{background:#e8f8fb;border-radius:28px;padding:38px 44px;display:flex;justify-content:space-between;align-items:center;gap:30px}
 .cta-banner-copy h2{font-size:26px}
 .cta-banner-copy p{color:var(--muted);margin:6px 0 0;font-size:15px}
-.cta-actions{display:flex;gap:14px;flex-shrink:0}
+.cta-actions{display:flex;gap:14px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
 .button-white{background:#fff;color:var(--navy)}
 .button-white:hover{background:#f4f8fb}
 @media (max-width:760px){.cta-banner{flex-direction:column;align-items:flex-start;padding:30px 26px}.cta-actions{flex-direction:column;align-items:stretch;width:100%}}

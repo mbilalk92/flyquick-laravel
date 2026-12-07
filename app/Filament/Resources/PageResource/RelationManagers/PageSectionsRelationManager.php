@@ -130,7 +130,7 @@ class PageSectionsRelationManager extends RelationManager
             'blog-preview' => ['eyebrow', 'heading', 'link_label'],
             'support' => ['eyebrow', 'heading', 'intro', 'stat_number', 'stat_label', 'note1', 'note2', 'note3', 'checklist'],
             'contact' => ['heading', 'default_travel_type', 'anchor_id'],
-            'cta-banner' => ['heading', 'text', 'whatsapp_label', 'call_label'],
+            'cta-banner' => ['heading', 'text', 'buttons'],
             'proposal-cards' => ['eyebrow', 'heading', 'intro', 'proposals', 'note'],
             'itinerary-days' => ['eyebrow', 'heading', 'intro', 'days'],
             'split-list' => ['heading_left', 'groups_left', 'heading_right', 'items_right', 'note'],
@@ -997,14 +997,37 @@ class PageSectionsRelationManager extends RelationManager
                             ->rows(2)
                             ->placeholder('Tell us what you need and our team will confirm the options available for your trip.')
                             ->columnSpanFull(),
-                        Forms\Components\TextInput::make('data.whatsapp_label')
-                            ->label('WhatsApp button label')
-                            ->placeholder('Message us on WhatsApp'),
-                        Forms\Components\TextInput::make('data.call_label')
-                            ->label('Call button label (defaults to the site phone number)'),
-                        Forms\Components\Placeholder::make('_cta_banner_hint')
-                            ->label('')
-                            ->content('The WhatsApp link and phone number themselves come from the site-wide SITE_* config/env values, not this form.')
+                        Forms\Components\Repeater::make('data.buttons')
+                            ->label('Buttons')
+                            ->schema([
+                                Forms\Components\TextInput::make('label')
+                                    ->label('Button label')
+                                    ->required()
+                                    ->columnSpan(2),
+                                Forms\Components\TextInput::make('href')
+                                    ->label('Link URL')
+                                    ->required()
+                                    ->placeholder('https://wa.me/..., tel:..., mailto:..., or /a-page-slug')
+                                    ->columnSpan(2),
+                                Forms\Components\Select::make('style')
+                                    ->label('Style')
+                                    ->options([
+                                        'bright' => 'Bright (filled)',
+                                        'white'  => 'White (outline)',
+                                    ])
+                                    ->default('bright')
+                                    ->required(),
+                                Forms\Components\Toggle::make('new_tab')
+                                    ->label('Open in new tab')
+                                    ->inline(false),
+                            ])
+                            ->columns(2)
+                            ->defaultItems(2)
+                            ->default([
+                                ['label' => 'Message us on WhatsApp', 'href' => config('site.whatsapp'), 'style' => 'bright', 'new_tab' => true],
+                                ['label' => 'Call ' . config('site.phone'), 'href' => config('site.phone_href'), 'style' => 'white', 'new_tab' => false],
+                            ])
+                            ->reorderable()
                             ->columnSpanFull(),
                     ]))
                     ->columns(2)
