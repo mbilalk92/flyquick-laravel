@@ -124,7 +124,7 @@ class PageSectionsRelationManager extends RelationManager
             'journey-grid' => ['eyebrow', 'heading', 'intro', 'journeys'],
             'payment' => ['eyebrow', 'heading', 'body', 'disclaimer', 'link_label', 'link_href', 'panel_label', 'logos', 'accepted_label', 'accepted_text'],
             'reviews' => ['eyebrow', 'heading', 'quote', 'author'],
-            'process' => ['eyebrow', 'heading', 'steps'],
+            'process' => ['eyebrow', 'heading', 'intro', 'steps'],
             'about-story' => ['eyebrow', 'heading', 'paragraph1', 'paragraph2', 'story_cards'],
             'guide-intro' => ['eyebrow', 'heading', 'intro', 'image_media_id', 'image_url', 'image_alt'],
             'blog-preview' => ['eyebrow', 'heading', 'link_label'],
@@ -745,6 +745,7 @@ class PageSectionsRelationManager extends RelationManager
                     ->schema(static::dehydrateWhen('process', [
                         Forms\Components\TextInput::make('data.eyebrow')->label('Eyebrow label'),
                         Forms\Components\TextInput::make('data.heading')->label('Heading'),
+                        Forms\Components\Textarea::make('data.intro')->label('Intro paragraph (optional)')->rows(2)->columnSpanFull(),
                         Forms\Components\Repeater::make('data.steps')
                             ->label('Steps')
                             ->schema([
