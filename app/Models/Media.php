@@ -15,6 +15,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * ever use the plain `url` accessor (a static /storage/... file, no query
  * string), so it's safe to just serve the plain image for these sizes too —
  * it trades the on-the-fly resize for an image that always actually loads.
+ *
+ * Two separate call paths build Glide URLs in this package: the
+ * thumbnail_url/medium_url/large_url accessors below, and getSignedUrl()
+ * (used by the <x-curator::glider> component that actually renders the grid
+ * thumbnails and the picker previews) — both need the same override.
  */
 class Media extends CuratorMedia
 {
@@ -31,5 +36,10 @@ class Media extends CuratorMedia
     protected function largeUrl(): Attribute
     {
         return Attribute::make(get: fn () => $this->url);
+    }
+
+    public function getSignedUrl(array $params = [], bool $force = false): string
+    {
+        return $this->url;
     }
 }
