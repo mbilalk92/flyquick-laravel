@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\Media;
 use Awcodes\Curator\Curations\ThumbnailPreset;
 use Awcodes\Curator\Glide\DefaultServerFactory;
-use Awcodes\Curator\Models\Media;
 use Awcodes\Curator\Resources\MediaResource;
 
 return [
