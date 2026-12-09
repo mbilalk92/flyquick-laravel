@@ -28,7 +28,11 @@ class Page extends Model
      */
     public function duplicate(): self
     {
-        $copy = $this->replicate(['slug']);
+        // Build the copy from fillable attributes only — replicate() would also
+        // drag along any non-column attributes the loading query attached (e.g.
+        // the Pages table's withCount('pageSections') -> page_sections_count),
+        // which then fails as an unknown column on insert.
+        $copy = new static(Arr::only($this->getAttributes(), $this->getFillable()));
         $copy->title = $this->title . ' (Copy)';
         $copy->slug = static::uniqueSlugFrom($this->slug);
         $copy->is_published = false;
