@@ -287,13 +287,14 @@ class PageSectionsRelationManager extends RelationManager
                         CuratorPicker::make('data.image_media_id')
                             ->label('Hero image')
                             ->buttonLabel('Pick / upload image')
+                            ->listDisplay()
                             ->live()
                             ->afterStateUpdated(function ($state, Forms\Set $set) {
                                 $media = is_array($state) ? reset($state) : null;
-                                if ($media) {
-                                    $set('data.image_url', $media['url'] ?? null);
-                                    $set('data.image_alt', $media['alt'] ?? $media['name'] ?? '');
-                                }
+                                // Clear on removal too — otherwise the stale URL stays in
+                                // data.image_url and keeps rendering on the live page.
+                                $set('data.image_url', $media['url'] ?? null);
+                                $set('data.image_alt', $media ? ($media['alt'] ?? $media['name'] ?? '') : null);
                             }),
                         Forms\Components\TextInput::make('data.image_url')
                             ->label('Image URL (auto-filled from picker, or enter manually)')
@@ -421,10 +422,12 @@ class PageSectionsRelationManager extends RelationManager
                                 CuratorPicker::make('image_media_id')
                                     ->label('Image (pick / upload)')
                                     ->buttonLabel('Pick / upload image')
+                                    ->listDisplay()
                                     ->live()
                                     ->afterStateUpdated(function ($state, Forms\Set $set) {
                                         $media = is_array($state) ? reset($state) : null;
-                                        if ($media) { $set('image', $media['url'] ?? null); }
+                                        // Clear on removal too, not just on pick.
+                                        $set('image', $media['url'] ?? null);
                                     }),
                                 Forms\Components\TextInput::make('image')
                                     ->label('Image URL (auto-filled or manual)')
@@ -497,10 +500,12 @@ class PageSectionsRelationManager extends RelationManager
                                 CuratorPicker::make('image_media_id')
                                     ->label('Image (pick / upload)')
                                     ->buttonLabel('Pick / upload image')
+                                    ->listDisplay()
                                     ->live()
                                     ->afterStateUpdated(function ($state, Forms\Set $set) {
                                         $media = is_array($state) ? reset($state) : null;
-                                        if ($media) { $set('image', $media['url'] ?? null); }
+                                        // Clear on removal too, not just on pick.
+                                        $set('image', $media['url'] ?? null);
                                     }),
                                 Forms\Components\TextInput::make('image')->label('Image URL (auto-filled or manual)')->columnSpan(2),
                                 Forms\Components\TextInput::make('link')->label('Link URL'),
@@ -530,13 +535,14 @@ class PageSectionsRelationManager extends RelationManager
                         CuratorPicker::make('data.image_media_id')
                             ->label('Hero background image')
                             ->buttonLabel('Pick / upload image')
+                            ->listDisplay()
                             ->live()
                             ->afterStateUpdated(function ($state, Forms\Set $set) {
                                 $media = is_array($state) ? reset($state) : null;
-                                if ($media) {
-                                    $set('data.image_url', $media['url'] ?? null);
-                                    $set('data.image_alt', $media['alt'] ?? $media['name'] ?? '');
-                                }
+                                // Clear on removal too — otherwise the stale URL stays in
+                                // data.image_url and keeps rendering on the live page.
+                                $set('data.image_url', $media['url'] ?? null);
+                                $set('data.image_alt', $media ? ($media['alt'] ?? $media['name'] ?? '') : null);
                             }),
                         Forms\Components\TextInput::make('data.image_url')->label('Image URL (auto-filled or manual)'),
                         Forms\Components\TextInput::make('data.image_alt')->label('Image alt text'),
@@ -605,10 +611,12 @@ class PageSectionsRelationManager extends RelationManager
                                 CuratorPicker::make('image_media_id')
                                     ->label('Image (pick / upload)')
                                     ->buttonLabel('Pick / upload image')
+                                    ->listDisplay()
                                     ->live()
                                     ->afterStateUpdated(function ($state, Forms\Set $set) {
                                         $media = is_array($state) ? reset($state) : null;
-                                        if ($media) { $set('image', $media['url'] ?? null); }
+                                        // Clear on removal too, not just on pick.
+                                        $set('image', $media['url'] ?? null);
                                     }),
                                 Forms\Components\TextInput::make('image')->label('Image URL (auto-filled or manual)')->columnSpan(2),
                                 Forms\Components\TextInput::make('alt')->label('Image alt text')->columnSpan(2),
@@ -636,10 +644,12 @@ class PageSectionsRelationManager extends RelationManager
                                 CuratorPicker::make('image_media_id')
                                     ->label('Image (pick / upload)')
                                     ->buttonLabel('Pick / upload image')
+                                    ->listDisplay()
                                     ->live()
                                     ->afterStateUpdated(function ($state, Forms\Set $set) {
                                         $media = is_array($state) ? reset($state) : null;
-                                        if ($media) { $set('image', $media['url'] ?? null); }
+                                        // Clear on removal too, not just on pick.
+                                        $set('image', $media['url'] ?? null);
                                     }),
                                 Forms\Components\TextInput::make('image')->label('Image URL (auto-filled or manual)'),
                                 Forms\Components\TextInput::make('link')->label('Link URL'),
@@ -667,10 +677,12 @@ class PageSectionsRelationManager extends RelationManager
                                 CuratorPicker::make('image_media_id')
                                     ->label('Image (pick / upload)')
                                     ->buttonLabel('Pick / upload image')
+                                    ->listDisplay()
                                     ->live()
                                     ->afterStateUpdated(function ($state, Forms\Set $set) {
                                         $media = is_array($state) ? reset($state) : null;
-                                        if ($media) { $set('image', $media['url'] ?? null); }
+                                        // Clear on removal too, not just on pick.
+                                        $set('image', $media['url'] ?? null);
                                     }),
                                 Forms\Components\TextInput::make('image')->label('Image URL (auto-filled or manual)'),
                                 Forms\Components\TextInput::make('href')->label('Link URL'),
@@ -704,10 +716,12 @@ class PageSectionsRelationManager extends RelationManager
                                 CuratorPicker::make('image_media_id')
                                     ->label('Logo image (optional)')
                                     ->buttonLabel('Pick / upload image')
+                                    ->listDisplay()
                                     ->live()
                                     ->afterStateUpdated(function ($state, Forms\Set $set) {
                                         $media = is_array($state) ? reset($state) : null;
-                                        if ($media) { $set('image', $media['url'] ?? null); }
+                                        // Clear on removal too, not just on pick.
+                                        $set('image', $media['url'] ?? null);
                                     }),
                                 Forms\Components\TextInput::make('image')
                                     ->label('Image URL (auto-filled or manual)'),
@@ -799,13 +813,14 @@ class PageSectionsRelationManager extends RelationManager
                         CuratorPicker::make('data.image_media_id')
                             ->label('Image')
                             ->buttonLabel('Pick / upload image')
+                            ->listDisplay()
                             ->live()
                             ->afterStateUpdated(function ($state, Forms\Set $set) {
                                 $media = is_array($state) ? reset($state) : null;
-                                if ($media) {
-                                    $set('data.image_url', $media['url'] ?? null);
-                                    $set('data.image_alt', $media['alt'] ?? $media['name'] ?? '');
-                                }
+                                // Clear on removal too — otherwise the stale URL stays in
+                                // data.image_url and keeps rendering on the live page.
+                                $set('data.image_url', $media['url'] ?? null);
+                                $set('data.image_alt', $media ? ($media['alt'] ?? $media['name'] ?? '') : null);
                             }),
                         Forms\Components\TextInput::make('data.image_url')
                             ->label('Image URL (auto-filled from picker, or enter manually)'),
