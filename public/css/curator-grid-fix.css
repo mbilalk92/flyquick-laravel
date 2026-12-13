@@ -26,3 +26,33 @@
 @media (min-width: 1536px) {
     .curator-picker-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 }
+
+/* Same root cause, different symptom: Curator's .curator-panel fills its
+   modal with `position:absolute; inset:0`, expecting .fi-modal-content (its
+   direct parent) to be the positioned ancestor with zero padding. Current
+   Filament's modal renders the heading in its own sibling .fi-modal-header
+   div and gives .fi-modal-window (not .fi-modal-content) `position:relative`
+   with no position set on .fi-modal-content itself. That makes .fi-modal-
+   window the positioned ancestor instead, so inset:0 stretches the panel
+   over the *entire* window, painting its toolbar on top of the "Media
+   Picker" heading instead of below it. Make .fi-modal-content the
+   positioned, zero-padding ancestor so the panel fills only the area below
+   the header, as intended. Scoped with :has() so no other modal is affected. */
+.fi-modal-window:has(.curator-panel) {
+    padding: 0 !important;
+}
+
+.fi-modal-content:has(.curator-panel) {
+    position: relative;
+    padding: 0 !important;
+}
+
+.fi-modal-window:has(.curator-panel) > .fi-modal-header {
+    border-bottom-width: 1px;
+    padding: .5rem 1rem;
+}
+
+.fi-modal-window:has(.curator-panel) > .fi-modal-header .fi-modal-heading {
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
