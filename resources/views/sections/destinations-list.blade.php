@@ -15,7 +15,7 @@
 ]; @endphp
 <section class="section alt">
     <div class="site-shell">
-        <div class="split-heading">
+        <div class="section-heading split-heading">
             <div>
                 <p class="eyebrow">{{ $eyebrow }}</p>
                 <h2>{{ $heading }}</h2>
