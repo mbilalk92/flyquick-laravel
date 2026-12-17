@@ -254,7 +254,8 @@ class PageSectionsRelationManager extends RelationManager
 
                 Forms\Components\Toggle::make('is_active')
                     ->default(true)
-                    ->label('Active')
+                    ->label('Show this section')
+                    ->helperText('Off hides the section from the live page completely — its HTML is not output at all, not just visually hidden.')
                     ->inline(false),
 
                 Forms\Components\TextInput::make('sort_order')
@@ -1088,9 +1089,9 @@ class PageSectionsRelationManager extends RelationManager
                         $record->data['heading'] ?? $record->data['name'] ?? '—'
                     )
                     ->limit(60),
-                Tables\Columns\IconColumn::make('is_active')
-                    ->boolean()
-                    ->label('Active'),
+                Tables\Columns\ToggleColumn::make('is_active')
+                    ->label('Shown')
+                    ->tooltip('Toggle to show or hide this section on the live page — hidden sections are left out of the page\'s HTML entirely.'),
             ])
             ->filters([])
             ->headerActions([
@@ -1103,10 +1104,34 @@ class PageSectionsRelationManager extends RelationManager
                 Tables\Actions\EditAction::make()
                     ->modalWidth('4xl')
                     ->mutateFormDataUsing(fn (array $data): array => static::cleanSectionData($data)),
+                Tables\Actions\Action::make('show')
+                    ->label('Show')
+                    ->icon('heroicon-o-eye')
+                    ->color('success')
+                    ->visible(fn ($record) => ! $record->is_active)
+                    ->action(fn ($record) => $record->update(['is_active' => true])),
+                Tables\Actions\Action::make('hide')
+                    ->label('Hide')
+                    ->icon('heroicon-o-eye-slash')
+                    ->color('gray')
+                    ->visible(fn ($record) => $record->is_active)
+                    ->action(fn ($record) => $record->update(['is_active' => false])),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('show')
+                        ->label('Show selected')
+                        ->icon('heroicon-o-eye')
+                        ->color('success')
+                        ->action(fn ($records) => $records->each->update(['is_active' => true]))
+                        ->deselectRecordsAfterCompletion(),
+                    Tables\Actions\BulkAction::make('hide')
+                        ->label('Hide selected')
+                        ->icon('heroicon-o-eye-slash')
+                        ->color('gray')
+                        ->action(fn ($records) => $records->each->update(['is_active' => false]))
+                        ->deselectRecordsAfterCompletion(),
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
