@@ -100,18 +100,6 @@ class PageResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('publish')
-                    ->label('Publish')
-                    ->icon('heroicon-o-eye')
-                    ->color('success')
-                    ->visible(fn (Page $record) => ! $record->is_published)
-                    ->action(fn (Page $record) => $record->update(['is_published' => true])),
-                Tables\Actions\Action::make('unpublish')
-                    ->label('Unpublish')
-                    ->icon('heroicon-o-eye-slash')
-                    ->color('gray')
-                    ->visible(fn (Page $record) => $record->is_published)
-                    ->action(fn (Page $record) => $record->update(['is_published' => false])),
                 Tables\Actions\Action::make('duplicate')
                     ->label('Duplicate')
                     ->icon('heroicon-o-document-duplicate')

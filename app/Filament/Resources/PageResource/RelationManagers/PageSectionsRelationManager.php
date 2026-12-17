@@ -1104,18 +1104,6 @@ class PageSectionsRelationManager extends RelationManager
                 Tables\Actions\EditAction::make()
                     ->modalWidth('4xl')
                     ->mutateFormDataUsing(fn (array $data): array => static::cleanSectionData($data)),
-                Tables\Actions\Action::make('show')
-                    ->label('Show')
-                    ->icon('heroicon-o-eye')
-                    ->color('success')
-                    ->visible(fn ($record) => ! $record->is_active)
-                    ->action(fn ($record) => $record->update(['is_active' => true])),
-                Tables\Actions\Action::make('hide')
-                    ->label('Hide')
-                    ->icon('heroicon-o-eye-slash')
-                    ->color('gray')
-                    ->visible(fn ($record) => $record->is_active)
-                    ->action(fn ($record) => $record->update(['is_active' => false])),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
