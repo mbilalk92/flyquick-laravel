@@ -1,6 +1,7 @@
 @php
     $eyebrow   = $data['eyebrow'] ?? 'Popular ways to travel';
     $heading   = $data['heading'] ?? 'Journeys worth looking forward to.';
+    $intro     = $data['intro'] ?? null;
     $linkLabel = $data['link_label'] ?? 'Explore destinations →';
     $linkHref  = $data['link_href'] ?? '/locations/';
     $cards = $data['destination_cards'] ?? [
@@ -20,6 +21,9 @@
             <div>
                 <p class="eyebrow eyebrow-light">{{ $eyebrow }}</p>
                 <h2>{{ $heading }}</h2>
+                @if($intro)
+                <p class="destination-intro">{{ $intro }}</p>
+                @endif
             </div>
             <a class="quiet-link" href="{{ $linkHref }}">{{ $linkLabel }}</a>
         </div>

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PageSection extends Model
 {
-    protected $fillable = ['page_id', 'section_id', 'section_type', 'data', 'sort_order', 'is_active'];
+    protected $fillable = ['page_id', 'section_id', 'section_type', 'data', 'sort_order', 'is_active', 'custom_class', 'custom_id'];
 
     protected $casts = [
         'data'      => 'array',

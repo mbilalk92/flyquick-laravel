@@ -84,7 +84,15 @@ class PageResource extends Resource
                     ->counts('pageSections')
                     ->label('Sections'),
                 Tables\Columns\TextColumn::make('template')->badge(),
-                Tables\Columns\IconColumn::make('is_published')->boolean()->label('Published'),
+                Tables\Columns\ToggleColumn::make('is_published')
+                    ->label('Published')
+                    ->afterStateUpdated(function (Page $record, $state) {
+                        Notification::make()
+                            ->title($state ? 'Page published' : 'Page unpublished')
+                            ->body("\"{$record->title}\" is now " . ($state ? 'live.' : 'hidden from visitors.'))
+                            ->success()
+                            ->send();
+                    }),
                 Tables\Columns\TextColumn::make('updated_at')->dateTime()->sortable()->label('Updated'),
             ])
             ->filters([
@@ -92,6 +100,18 @@ class PageResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('publish')
+                    ->label('Publish')
+                    ->icon('heroicon-o-eye')
+                    ->color('success')
+                    ->visible(fn (Page $record) => ! $record->is_published)
+                    ->action(fn (Page $record) => $record->update(['is_published' => true])),
+                Tables\Actions\Action::make('unpublish')
+                    ->label('Unpublish')
+                    ->icon('heroicon-o-eye-slash')
+                    ->color('gray')
+                    ->visible(fn (Page $record) => $record->is_published)
+                    ->action(fn (Page $record) => $record->update(['is_published' => false])),
                 Tables\Actions\Action::make('duplicate')
                     ->label('Duplicate')
                     ->icon('heroicon-o-document-duplicate')
@@ -110,6 +130,23 @@ class PageResource extends Resource
                         return redirect(static::getUrl('edit', ['record' => $copy]));
                     }),
                 Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('publish')
+                        ->label('Publish selected')
+                        ->icon('heroicon-o-eye')
+                        ->color('success')
+                        ->action(fn ($records) => $records->each->update(['is_published' => true]))
+                        ->deselectRecordsAfterCompletion(),
+                    Tables\Actions\BulkAction::make('unpublish')
+                        ->label('Unpublish selected')
+                        ->icon('heroicon-o-eye-slash')
+                        ->color('gray')
+                        ->action(fn ($records) => $records->each->update(['is_published' => false]))
+                        ->deselectRecordsAfterCompletion(),
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
             ])
             ->defaultSort('updated_at', 'desc');
     }

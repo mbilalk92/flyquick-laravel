@@ -6,7 +6,15 @@
 
 @section('content')
     @foreach($page->activeSections as $ps)
-        @php $data = $ps->resolved_data; @endphp
+        @php
+            $data = $ps->resolved_data;
+            $customClass = trim($ps->custom_class ?? '');
+            $customId = trim($ps->custom_id ?? '');
+            $hasWrapper = $customClass || $customId;
+        @endphp
+        @if($hasWrapper)
+        <div @if($customId) id="{{ $customId }}" @endif @if($customClass) class="{{ $customClass }}" @endif>
+        @endif
         @switch($ps->section_type)
             @case('hero')         @include('sections.hero') @break
             @case('search')       @include('sections.search') @break
@@ -39,5 +47,8 @@
                 <x-breadcrumbs :crumbs="$data['crumbs'] ?? []" />
             @break
         @endswitch
+        @if($hasWrapper)
+        </div>
+        @endif
     @endforeach
 @endsection

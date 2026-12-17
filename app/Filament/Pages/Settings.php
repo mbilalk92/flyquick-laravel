@@ -35,7 +35,7 @@ class Settings extends Page
             'social_facebook', 'social_instagram', 'social_twitter',
             'social_linkedin', 'social_youtube', 'social_tiktok',
             'meta_title_suffix', 'google_analytics_id',
-            'header_scripts', 'body_scripts', 'footer_scripts',
+            'header_scripts', 'body_scripts', 'footer_scripts', 'custom_css',
         ];
 
         $settings = Setting::whereIn('key', $keys)->pluck('value', 'key')->toArray();
@@ -115,6 +115,16 @@ class Settings extends Page
                             ->helperText('Injected just before </body>, after all page scripts.')
                             ->rows(4),
                     ]),
+
+                Forms\Components\Section::make('Custom CSS')
+                    ->description('Raw CSS, output in its own <style> tag after the site\'s global stylesheet — so these rules take priority and overwrite global styles where intended. Leave blank unless needed.')
+                    ->schema([
+                        Forms\Components\Textarea::make('custom_css')
+                            ->label('Custom CSS')
+                            ->helperText('e.g. .my-custom-class { color: red; } — no <style> tags needed, just the CSS rules.')
+                            ->rows(10)
+                            ->extraInputAttributes(['style' => 'font-family: ui-monospace, monospace;']),
+                    ]),
             ])
             ->statePath('data');
     }
@@ -137,6 +147,7 @@ class Settings extends Page
             'meta_title_suffix' => 'seo', 'google_analytics_id' => 'seo',
             'header_scripts' => 'scripts', 'body_scripts' => 'scripts',
             'footer_scripts' => 'scripts',
+            'custom_css' => 'styles',
         ];
 
         foreach ($data as $key => $value) {

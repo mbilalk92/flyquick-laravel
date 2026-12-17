@@ -81,6 +81,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="/assets/css/style.css?v={{ file_exists(public_path('assets/css/style.css')) ? filemtime(public_path('assets/css/style.css')) : '1' }}">
     @stack('head')
+    @if(filled(config('site.custom_css')))
+    {{-- Admin → Site Settings → Custom CSS: deliberately last, so it overrides the global stylesheet above --}}
+    <style id="site-custom-css">{!! config('site.custom_css') !!}</style>
+    @endif
     {{-- Admin → Site Settings → Custom Scripts --}}
     {!! config('site.header_scripts') !!}
 </head>

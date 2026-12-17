@@ -119,7 +119,7 @@ class PageSectionsRelationManager extends RelationManager
             'hero' => ['eyebrow', 'heading_line1', 'heading_line2', 'lead', 'cta_label', 'cta_href', 'phone_label', 'proof1', 'proof2', 'image_media_id', 'image_url', 'image_alt'],
             'trust-row' => ['items'],
             'services' => ['eyebrow', 'heading', 'intro', 'cards'],
-            'destinations' => ['eyebrow', 'heading', 'link_label', 'link_href', 'destination_cards'],
+            'destinations' => ['eyebrow', 'heading', 'intro', 'link_label', 'link_href', 'destination_cards'],
             'destinations-list' => ['eyebrow', 'heading', 'intro', 'destinations'],
             'journey-grid' => ['eyebrow', 'heading', 'intro', 'journeys'],
             'payment' => ['eyebrow', 'heading', 'body', 'disclaimer', 'link_label', 'link_href', 'panel_label', 'logos', 'accepted_label', 'accepted_text'],
@@ -261,6 +261,20 @@ class PageSectionsRelationManager extends RelationManager
                     ->label('Sort order (lower = first)')
                     ->numeric()
                     ->default(0),
+
+                Forms\Components\TextInput::make('custom_class')
+                    ->label('Custom CSS class (optional)')
+                    ->placeholder('e.g. summer-promo-banner')
+                    ->helperText('Added to this section\'s outer wrapper so you can target it from custom CSS. Separate multiple classes with spaces.')
+                    ->rule('regex:/^[A-Za-z0-9_\- ]*$/')
+                    ->validationMessages(['regex' => 'Only letters, numbers, spaces, hyphens and underscores are allowed.']),
+
+                Forms\Components\TextInput::make('custom_id')
+                    ->label('Custom HTML ID (optional)')
+                    ->placeholder('e.g. summer-promo')
+                    ->helperText('Added to this section\'s outer wrapper as its id attribute — handy for anchor links (#summer-promo) or one-off styling.')
+                    ->rule('regex:/^[A-Za-z][A-Za-z0-9_\-]*$/')
+                    ->validationMessages(['regex' => 'Must start with a letter and contain only letters, numbers, hyphens and underscores (no spaces).']),
 
                 // ── Sections notice (truly nothing to configure) ────────
                 Forms\Components\Placeholder::make('_static_note')
@@ -599,6 +613,7 @@ class PageSectionsRelationManager extends RelationManager
                     ->schema(static::dehydrateWhen('destinations', [
                         Forms\Components\TextInput::make('data.eyebrow')->label('Eyebrow label'),
                         Forms\Components\TextInput::make('data.heading')->label('Heading'),
+                        Forms\Components\Textarea::make('data.intro')->label('Intro paragraph (optional)')->rows(2)->columnSpanFull(),
                         Forms\Components\TextInput::make('data.link_label')->label('Link label'),
                         Forms\Components\TextInput::make('data.link_href')->label('Link URL'),
                         Forms\Components\Repeater::make('data.destination_cards')

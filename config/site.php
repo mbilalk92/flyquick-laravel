@@ -16,6 +16,12 @@ return [
     'body_scripts'   => env('SITE_BODY_SCRIPTS', ''),
     'footer_scripts' => env('SITE_FOOTER_SCRIPTS', ''),
 
+    // Raw CSS, editable from Admin → Site Settings → Custom CSS. Output in a
+    // <style> tag after the main stylesheet so it can override global styles
+    // where intended. Overridden at runtime from the settings table — see
+    // AppServiceProvider::boot(). Blank by default.
+    'custom_css' => env('SITE_CUSTOM_CSS', ''),
+
     // Social links, editable from Admin → Site Settings → Social Media.
     // Blank hides the icon in the footer — see components/footer.blade.php.
     'social' => [

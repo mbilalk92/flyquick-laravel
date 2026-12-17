@@ -49,6 +49,30 @@ html, body {
 div#DEACombinedSearchPanel { margin-top: 0; padding-top: 0; margin-bottom: 0; padding-bottom: 0; }
 
 .fly-search-panel .divDEACombinedSearchPanel .md-datepicker-calendar-icon { color: #00aee8; }
+
+/* Date fields: Angular Material's default underline style has no
+   background and a light-grey input/arrow colour, so on this widget's
+   grey panel background (not the white Angular Material normally
+   assumes) the selected date is nearly invisible — both before and
+   after the calendar is opened. Give it the same white input-box
+   treatment as the From/To fields, in every state. */
+.fly-search-panel .md-datepicker-input-container {
+    background: #fff;
+    border: 1px solid #d7dde0 !important;
+    border-radius: 4px;
+    padding: 0 6px !important;
+}
+.fly-search-panel .md-datepicker-input-container.md-datepicker-focused,
+.fly-search-panel .md-datepicker-input-container:focus-within {
+    border-color: #00aee8 !important;
+    box-shadow: none !important;
+}
+.fly-search-panel .md-datepicker-input {
+    color: #222 !important;
+}
+.fly-search-panel .md-datepicker-triangle-button .md-datepicker-expand-triangle {
+    border-top-color: #555 !important;
+}
 /* Angular Material's default "accent" color is pink (#ff4081) — used for
    the checked checkbox fill (Flexible dates, Direct flight, etc). */
 .fly-search-panel md-checkbox.md-checked .md-icon { background-color: #00aee8 !important; }

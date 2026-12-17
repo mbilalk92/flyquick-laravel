@@ -104,6 +104,7 @@ class AppServiceProvider extends ServiceProvider
             'header_scripts' => 'header_scripts',
             'body_scripts' => 'body_scripts',
             'footer_scripts' => 'footer_scripts',
+            'custom_css' => 'custom_css',
         ];
 
         $socialMap = [
